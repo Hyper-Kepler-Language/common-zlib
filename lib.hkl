@@ -1,0 +1,37 @@
+// The package `zlib`: the safe layer over the C library, what programs use.
+//
+// Written by hand over raw.hkl, which `hklc bind` made: whole buffers compressed and
+// decompressed in one call. A failure has zlib's code (`z_buf_error`, `z_data_error`).
+
+import std::list;
+import std::memory;
+import raw;
+
+public type ZlibError {
+    public int32 code;
+}
+
+// `data` compressed.
+public List<uint8>!ZlibError compress_bytes(ref uint8[] data) {
+    ULong bound = unsafe { compressBound((ref data).len() as ULong); };
+    mut List<uint8> out = List::<uint8>::filled(bound as int, 0);
+    mut ULongf length = copy bound;
+    int32 code = unsafe { compress((borrow out).as_ptr(), (borrow length) as ptr<ULongf>, (ref data).as_ptr(), (ref data).len() as ULong); };
+    if code != z_ok {
+        return new ZlibError(copy code);
+    }
+    (borrow out).truncate(length as int);
+    return out;
+}
+
+// `data` decompressed, which is `size` bytes long.
+public List<uint8>!ZlibError decompress_bytes(ref uint8[] data, copy int size) {
+    mut List<uint8> out = List::<uint8>::filled(copy size, 0);
+    mut ULongf length = size as ULongf;
+    int32 code = unsafe { uncompress((borrow out).as_ptr(), (borrow length) as ptr<ULongf>, (ref data).as_ptr(), (ref data).len() as ULong); };
+    if code != z_ok {
+        return new ZlibError(copy code);
+    }
+    (borrow out).truncate(length as int);
+    return out;
+}

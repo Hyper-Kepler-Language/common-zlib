@@ -1,0 +1,25 @@
+// Compresses a buffer with zlib and decompresses it again.
+
+import std::io;
+import std::list;
+import std::memory;
+import std::string;
+import std::text;
+import zlib;
+import zlib::raw;
+
+int! main() {
+    String text = repeat("hkl binds C headers. ", 40);
+    uint8[] data = (ref text).as_bytes();
+    List<uint8> packed = switch by compress_bytes(ref data) {
+        ok made => made,
+        error failed => { println(ref format "compress failed: {failed.code}"); return 1; },
+    };
+    List<uint8> unpacked = switch by decompress_bytes((ref packed).as_slice(), (ref data).len()) {
+        ok made => made,
+        error failed => { println(ref format "uncompress failed: {failed.code}"); return 1; },
+    };
+    String back = String::from_bytes((ref unpacked).as_slice())?;
+    println(ref format "zlib {zlib_version}: {(ref data).len()} bytes, compressed {(ref packed).len()}, back {(ref unpacked).len()}, same: {back == text}");
+    return 0;
+}

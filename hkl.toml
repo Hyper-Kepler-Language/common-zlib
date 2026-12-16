@@ -1,0 +1,7 @@
+[package]
+name = "zlib"
+version = "0.1.0"
+
+[link]
+sources = ["c/adler32.c", "c/compress.c", "c/crc32.c", "c/deflate.c", "c/inflate.c", "c/inftrees.c", "c/inffast.c", "c/trees.c", "c/zutil.c", "c/uncompr.c"]
+include = ["c"]

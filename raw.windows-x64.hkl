@@ -1,0 +1,276 @@
+// The raw layer of the package `zlib`: what zlib.h declares, as hkl
+// declares it. Written by `hklc bind`: do not change it, run the command again.
+// What programs use is the safe layer, lib.hkl, which is written by hand.
+//
+//   hklc bind ../zlib-src/zlib-1.4/zlib.h --check
+//
+// C compiler: clang version 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1)
+// Target: x86_64-pc-windows-msvc. It is made for this target: the size of C's `long`,
+// whether `char` has a sign, the type of an enum and the layout of structs differ
+// between systems, so another one gets raw.hkl made for it (`--target`).
+
+// ----- types -----
+
+// struct internal_state
+// C does not show its fields: it is only used through a `ptr`.
+public type Internal_state {
+}
+
+// struct z_stream_s, typedef z_stream
+public type Z_stream {
+    public ptr<Bytef> next_in;
+    public UInt avail_in;
+    public ULong total_in;
+    public ptr<Bytef> next_out;
+    public UInt avail_out;
+    public ULong total_out;
+    public ptr<uint8> msg;
+    public ptr<Internal_state> state;
+    public Alloc_func zalloc;
+    public Free_func zfree;
+    public Voidpf opaque;
+    public int32 data_type;
+    public ULong adler;
+    public ULong reserved;
+}
+
+extend Z_stream with Zero {
+}
+
+// struct gz_header_s, typedef gz_header
+public type Gz_header {
+    public int32 text;
+    public ULong time;
+    public int32 xflags;
+    public int32 os;
+    public ptr<Bytef> extra;
+    public UInt extra_len;
+    public UInt extra_max;
+    public ptr<Bytef> name;
+    public UInt name_max;
+    public ptr<Bytef> comment;
+    public UInt comm_max;
+    public int32 hcrc;
+    public int32 done;
+}
+
+extend Gz_header with Zero {
+}
+
+// struct gzFile_s
+public type GzFile_s {
+    public uint32 have;
+    public ptr<uint8> next;
+    public int64 pos;
+}
+
+extend GzFile_s with Zero {
+}
+
+// typedef z_size_t
+public type Z_size_t = uint64;
+
+public type Byte = uint8;
+
+// typedef uInt
+public type UInt = uint32;
+
+// typedef uLong
+public type ULong = uint32;
+
+public type Bytef = Byte;
+
+// typedef charf
+public type Charf = int8;
+
+// typedef intf
+public type Intf = int32;
+
+// typedef uIntf
+public type UIntf = UInt;
+
+// typedef uLongf
+public type ULongf = ULong;
+
+// typedef voidpc
+public type Voidpc = ptr<uint8>;
+
+// typedef voidpf
+public type Voidpf = ptr<uint8>;
+
+// typedef voidp
+public type Voidp = ptr<uint8>;
+
+// typedef z_crc_t
+public type Z_crc_t = uint32;
+
+// typedef alloc_func
+public type Alloc_func = extern function<Voidpf(copy Voidpf, copy UInt, copy UInt)>;
+
+// typedef free_func
+public type Free_func = extern function<void(copy Voidpf, copy Voidpf)>;
+
+// typedef z_streamp
+public type Z_streamp = ptr<Z_stream>;
+
+// typedef gz_headerp
+public type Gz_headerp = ptr<Gz_header>;
+
+// typedef in_func
+public type In_func = extern function<uint32(copy ptr<uint8>, copy ptr<ptr<uint8>>)>;
+
+// typedef out_func
+public type Out_func = extern function<int32(copy ptr<uint8>, copy ptr<uint8>, copy uint32)>;
+
+// typedef gzFile
+public type GzFile = ptr<GzFile_s>;
+
+// ----- constants -----
+
+// The macros of C whose values are numbers, texts, or numbers as pointers.
+public const int32 max_mem_level = 9;   // MAX_MEM_LEVEL
+public const int32 max_wbits = 15;   // MAX_WBITS
+public const int32 seek_set = 0;   // SEEK_SET
+public const int32 seek_cur = 1;   // SEEK_CUR
+public const int32 seek_end = 2;   // SEEK_END
+public const str zlib_version = "1.4";   // ZLIB_VERSION
+public const int32 zlib_vernum = 5120;   // ZLIB_VERNUM
+public const int32 zlib_ver_major = 1;   // ZLIB_VER_MAJOR
+public const int32 zlib_ver_minor = 4;   // ZLIB_VER_MINOR
+public const int32 zlib_ver_revision = 0;   // ZLIB_VER_REVISION
+public const int32 zlib_ver_subrevision = 0;   // ZLIB_VER_SUBREVISION
+public const int32 z_no_flush = 0;   // Z_NO_FLUSH
+public const int32 z_partial_flush = 1;   // Z_PARTIAL_FLUSH
+public const int32 z_sync_flush = 2;   // Z_SYNC_FLUSH
+public const int32 z_full_flush = 3;   // Z_FULL_FLUSH
+public const int32 z_finish = 4;   // Z_FINISH
+public const int32 z_block = 5;   // Z_BLOCK
+public const int32 z_trees = 6;   // Z_TREES
+public const int32 z_ok = 0;   // Z_OK
+public const int32 z_stream_end = 1;   // Z_STREAM_END
+public const int32 z_need_dict = 2;   // Z_NEED_DICT
+public const int32 z_errno = -1;   // Z_ERRNO
+public const int32 z_stream_error = -2;   // Z_STREAM_ERROR
+public const int32 z_data_error = -3;   // Z_DATA_ERROR
+public const int32 z_mem_error = -4;   // Z_MEM_ERROR
+public const int32 z_buf_error = -5;   // Z_BUF_ERROR
+public const int32 z_version_error = -6;   // Z_VERSION_ERROR
+public const int32 z_no_compression = 0;   // Z_NO_COMPRESSION
+public const int32 z_best_speed = 1;   // Z_BEST_SPEED
+public const int32 z_best_compression = 9;   // Z_BEST_COMPRESSION
+public const int32 z_default_compression = -1;   // Z_DEFAULT_COMPRESSION
+public const int32 z_filtered = 1;   // Z_FILTERED
+public const int32 z_huffman_only = 2;   // Z_HUFFMAN_ONLY
+public const int32 z_rle = 3;   // Z_RLE
+public const int32 z_fixed = 4;   // Z_FIXED
+public const int32 z_default_strategy = 0;   // Z_DEFAULT_STRATEGY
+public const int32 z_binary = 0;   // Z_BINARY
+public const int32 z_text = 1;   // Z_TEXT
+public const int32 z_ascii = 1;   // Z_ASCII
+public const int32 z_unknown = 2;   // Z_UNKNOWN
+public const int32 z_deflated = 8;   // Z_DEFLATED
+public const int32 z_null = 0;   // Z_NULL
+
+// ----- functions -----
+
+public extern "C" {
+    ptr<uint8> zlibVersion();
+    int32 deflate(copy Z_streamp strm, copy int32 flush);
+    int32 deflateEnd(copy Z_streamp strm);
+    int32 inflate(copy Z_streamp strm, copy int32 flush);
+    int32 inflateEnd(copy Z_streamp strm);
+    int32 deflateSetDictionary(copy Z_streamp strm, copy ptr<Bytef> dictionary, copy UInt dictLength);
+    int32 deflateGetDictionary(copy Z_streamp strm, copy ptr<Bytef> dictionary, copy ptr<UInt> dictLength);
+    int32 deflateCopy(copy Z_streamp dest, copy Z_streamp source);
+    int32 deflateReset(copy Z_streamp strm);
+    int32 deflateParams(copy Z_streamp strm, copy int32 level, copy int32 strategy);
+    int32 deflateTune(copy Z_streamp strm, copy int32 good_length, copy int32 max_lazy, copy int32 nice_length, copy int32 max_chain);
+    ULong deflateBound(copy Z_streamp strm, copy ULong sourceLen);
+    Z_size_t deflateBound_z(copy Z_streamp strm, copy Z_size_t sourceLen);
+    int32 deflatePending(copy Z_streamp strm, copy ptr<uint32> pending, copy ptr<int32> bits);
+    int32 deflateUsed(copy Z_streamp strm, copy ptr<int32> bits);
+    int32 deflatePrime(copy Z_streamp strm, copy int32 bits, copy int32 value);
+    int32 deflateSetHeader(copy Z_streamp strm, copy Gz_headerp head);
+    int32 inflateSetDictionary(copy Z_streamp strm, copy ptr<Bytef> dictionary, copy UInt dictLength);
+    int32 inflateGetDictionary(copy Z_streamp strm, copy ptr<Bytef> dictionary, copy ptr<UInt> dictLength);
+    int32 inflateSync(copy Z_streamp strm);
+    int32 inflateCopy(copy Z_streamp dest, copy Z_streamp source);
+    int32 inflateReset(copy Z_streamp strm);
+    int32 inflateReset2(copy Z_streamp strm, copy int32 windowBits);
+    int32 inflatePrime(copy Z_streamp strm, copy int32 bits, copy int32 value);
+    int32 inflateMark(copy Z_streamp strm);
+    int32 inflateGetHeader(copy Z_streamp strm, copy Gz_headerp head);
+    int32 inflateBack(copy Z_streamp strm, copy In_func in_, copy ptr<uint8> in_desc, copy Out_func out, copy ptr<uint8> out_desc);
+    int32 inflateBackEnd(copy Z_streamp strm);
+    ULong zlibCompileFlags();
+    int32 compress(copy ptr<Bytef> dest, copy ptr<ULongf> destLen, copy ptr<Bytef> source, copy ULong sourceLen);
+    int32 compress_z(copy ptr<Bytef> dest, copy ptr<Z_size_t> destLen, copy ptr<Bytef> source, copy Z_size_t sourceLen);
+    int32 compress2(copy ptr<Bytef> dest, copy ptr<ULongf> destLen, copy ptr<Bytef> source, copy ULong sourceLen, copy int32 level);
+    int32 compress2_z(copy ptr<Bytef> dest, copy ptr<Z_size_t> destLen, copy ptr<Bytef> source, copy Z_size_t sourceLen, copy int32 level);
+    ULong compressBound(copy ULong sourceLen);
+    Z_size_t compressBound_z(copy Z_size_t sourceLen);
+    int32 uncompress(copy ptr<Bytef> dest, copy ptr<ULongf> destLen, copy ptr<Bytef> source, copy ULong sourceLen);
+    int32 uncompress_z(copy ptr<Bytef> dest, copy ptr<Z_size_t> destLen, copy ptr<Bytef> source, copy Z_size_t sourceLen);
+    int32 uncompress2(copy ptr<Bytef> dest, copy ptr<ULongf> destLen, copy ptr<Bytef> source, copy ptr<ULong> sourceLen);
+    int32 uncompress2_z(copy ptr<Bytef> dest, copy ptr<Z_size_t> destLen, copy ptr<Bytef> source, copy ptr<Z_size_t> sourceLen);
+    GzFile gzdopen(copy int32 fd, copy ptr<uint8> mode_);
+    int32 gzbuffer(copy GzFile file, copy uint32 size);
+    int32 gzsetparams(copy GzFile file, copy int32 level, copy int32 strategy);
+    int32 gzread(copy GzFile file, copy Voidp buf, copy uint32 len);
+    Z_size_t gzfread(copy Voidp buf, copy Z_size_t size, copy Z_size_t nitems, copy GzFile file);
+    int32 gzwrite(copy GzFile file, copy Voidpc buf, copy uint32 len);
+    Z_size_t gzfwrite(copy Voidpc buf, copy Z_size_t size, copy Z_size_t nitems, copy GzFile file);
+    int32 gzprintf(copy GzFile file, copy ptr<uint8> format_, ...);
+    int32 gzputs(copy GzFile file, copy ptr<uint8> s);
+    ptr<uint8> gzgets(copy GzFile file, copy ptr<uint8> buf, copy int32 len);
+    int32 gzputc(copy GzFile file, copy int32 c);
+    int32 gzgetc(copy GzFile file);
+    int32 gzungetc(copy int32 c, copy GzFile file);
+    int32 gzflush(copy GzFile file, copy int32 flush);
+    int32 gzrewind(copy GzFile file);
+    int32 gzeof(copy GzFile file);
+    int32 gzdirect(copy GzFile file);
+    int32 gzclose(copy GzFile file);
+    int32 gzclose_r(copy GzFile file);
+    int32 gzclose_w(copy GzFile file);
+    ptr<uint8> gzerror(copy GzFile file, copy ptr<int32> errnum);
+    void gzclearerr(copy GzFile file);
+    ULong adler32(copy ULong adler, copy ptr<Bytef> buf, copy UInt len);
+    ULong adler32_z(copy ULong adler, copy ptr<Bytef> buf, copy Z_size_t len);
+    ULong crc32(copy ULong crc, copy ptr<Bytef> buf, copy UInt len);
+    ULong crc32_z(copy ULong crc, copy ptr<Bytef> buf, copy Z_size_t len);
+    ULong crc32_combine_op(copy ULong crc1, copy ULong crc2, copy ULong op);
+    int32 deflateInit_(copy Z_streamp strm, copy int32 level, copy ptr<uint8> version, copy int32 stream_size);
+    int32 inflateInit_(copy Z_streamp strm, copy ptr<uint8> version, copy int32 stream_size);
+    int32 deflateInit2_(copy Z_streamp strm, copy int32 level, copy int32 method, copy int32 windowBits, copy int32 memLevel, copy int32 strategy, copy ptr<uint8> version, copy int32 stream_size);
+    int32 inflateInit2_(copy Z_streamp strm, copy int32 windowBits, copy ptr<uint8> version, copy int32 stream_size);
+    int32 inflateBackInit_(copy Z_streamp strm, copy int32 windowBits, copy ptr<uint8> window, copy ptr<uint8> version, copy int32 stream_size);
+    int32 gzgetc_(copy GzFile file);
+    GzFile gzopen(copy ptr<uint8> arg1, copy ptr<uint8> arg2);
+    int32 gzseek(copy GzFile arg1, copy int32 arg2, copy int32 arg3);
+    int32 gztell(copy GzFile arg1);
+    int32 gzoffset(copy GzFile arg1);
+    ULong adler32_combine(copy ULong arg1, copy ULong arg2, copy int32 arg3);
+    ULong crc32_combine(copy ULong arg1, copy ULong arg2, copy int32 arg3);
+    ULong crc32_combine_gen(copy int32 arg1);
+    ptr<uint8> zError(copy int32 arg1);
+    int32 inflateSyncPoint(copy Z_streamp arg1);
+    ptr<Z_crc_t> get_crc_table();
+    int32 inflateUndermine(copy Z_streamp arg1, copy int32 arg2);
+    int32 inflateValidate(copy Z_streamp arg1, copy int32 arg2);
+    uint32 inflateCodesUsed(copy Z_streamp arg1);
+    int32 inflateResetKeep(copy Z_streamp arg1);
+    int32 deflateResetKeep(copy Z_streamp arg1);
+    GzFile gzopen_w(copy ptr<uint16> path, copy ptr<uint8> mode_);
+}
+
+// ----- left out -----
+//
+// Declarations that hkl cannot write:
+//   gzvprintf: it takes a `va_list`, which hkl cannot make
+//
+// Macros that take arguments:
+//   OF deflateInit inflateInit deflateInit2 inflateInit2 inflateBackInit gzgetc
+//
+// Macros whose values are no number and no text:
+//   ZEXTERN Z_U4 z_off_t z_off64_t zlib_version
