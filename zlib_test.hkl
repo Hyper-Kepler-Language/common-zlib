@@ -1,0 +1,78 @@
+// The safe layer: compression at each level and back, and the checksums against the
+// values the standards give.
+
+import std::list;
+import std::string;
+import std::test;
+import std::text;
+import lib;
+
+void test_levels() {
+    String text = repeat("fn main() { return 0; }\n", 200);
+    uint8[] data = (ref text).as_bytes();
+    mut int smallest = 0;
+    mut int none_size = 0;
+    for (int level in -1..10) {
+        switch by compress_bytes_at(ref data, level as int32) {
+            ok packed => {
+                if level == 0 { none_size = (ref packed).len(); }
+                if level == 9 { smallest = (ref packed).len(); }
+                switch by decompress_bytes((ref packed).as_slice(), (ref data).len()) {
+                    ok back => { check(same_bytes((ref back).as_slice(), ref data), ref format "level {level} gives the data back"); }
+                    error failed => { fail(ref format "level {level} does not decompress: {failed.code}"); }
+                }
+            }
+            error failed => { fail(ref format "level {level} does not compress: {failed.code}"); }
+        }
+    }
+    check(none_size > (ref data).len(), "level 0 only frames the data");
+    check(smallest < (ref data).len() / 10, "level 9 makes repeated text small");
+}
+
+void test_level_out_of_range() {
+    uint8[] data = "abc".as_bytes();
+    switch by compress_bytes_at(ref data, 10) {
+        ok packed => { fail("level 10 is refused"); }
+        error failed => { check_equal(ref failed.code, ref z_stream_error_code(), "level 10 gives z_stream_error"); }
+    }
+}
+
+bool same_bytes(ref uint8[] a, ref uint8[] b) {
+    if (ref a).len() != (ref b).len() {
+        return false;
+    }
+    for (int i in 0..(ref a).len()) {
+        if a[i] != b[i] {
+            return false;
+        }
+    }
+    return true;
+}
+
+int32 z_stream_error_code() {
+    return -2;
+}
+
+void test_crc32() {
+    uint8[] check_value = "123456789".as_bytes();
+    uint32 sum = crc32_of(ref check_value);
+    check_equal(ref sum, 3421780262 as uint32, "CRC-32 of 123456789 is 0xCBF43926");
+    uint8[] empty = "".as_bytes();
+    check_equal(ref crc32_of(ref empty), 0 as uint32, "CRC-32 of nothing is 0");
+    uint8[] first = "12345".as_bytes();
+    uint8[] second = "6789".as_bytes();
+    uint32 in_pieces = crc32_after(crc32_of(ref first), ref second);
+    check_equal(ref in_pieces, ref sum, "CRC-32 in pieces is the same");
+}
+
+void test_adler32() {
+    uint8[] word = "Wikipedia".as_bytes();
+    uint32 sum = adler32_of(ref word);
+    check_equal(ref sum, 300286872 as uint32, "Adler-32 of Wikipedia is 0x11E60398");
+    uint8[] empty = "".as_bytes();
+    check_equal(ref adler32_of(ref empty), 1 as uint32, "Adler-32 of nothing is 1");
+    uint8[] first = "Wiki".as_bytes();
+    uint8[] second = "pedia".as_bytes();
+    uint32 in_pieces = adler32_after(adler32_of(ref first), ref second);
+    check_equal(ref in_pieces, ref sum, "Adler-32 in pieces is the same");
+}

@@ -27,8 +27,15 @@ or a directory: `zlib = "../common-zlib"`. It is also in the
 
 `import zlib;` gives the safe layer (`lib.hkl`):
 
-- `compress_bytes(data)` gives `data` compressed.
-- `decompress_bytes(data, size)` gives it back, `size` bytes long.
+- `compress_bytes(data)` gives `data` compressed at zlib's default level (6).
+- `compress_bytes_at(data, level)` compresses at `level`: `no_compression` (0),
+  `best_speed` (1) to `best_compression` (9), or `default_compression`.
+- `decompress_bytes(data, size)` gives it back, `size` bytes long. zlib does not keep
+  the size in what it makes: store it next to the compressed data.
+- `crc32_of(data)` and `adler32_of(data)` are the checksums CRC-32 (as gzip, PNG and
+  ZIP have it) and Adler-32; `crc32_after(previous, data)` and
+  `adler32_after(previous, data)` go on from an earlier one, for data read in pieces.
+  They find damaged data; they are no cryptographic hash.
 - A failure is a `ZlibError` with zlib's code (`z_buf_error`, `z_data_error`, ...).
 
 `import zlib::raw;` gives every declaration of `zlib.h`, called in `unsafe`.

@@ -68,3 +68,7 @@ jobs:
         shell: bash
         working-directory: ${{ env.EXAMPLE }}
         run: hklc $EXAMPLE_MODE main.hkl
+
+      - name: Tests
+        shell: bash
+        run: hklc test

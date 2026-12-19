@@ -1,7 +1,9 @@
 // The package `zlib`: the safe layer over the C library, what programs use.
 //
 // Written by hand over raw.hkl, which `hklc bind` made: whole buffers compressed and
-// decompressed in one call. A failure has zlib's code (`z_buf_error`, `z_data_error`).
+// decompressed in one call, at a level of compression of your choice, and the
+// checksums CRC-32 and Adler-32. A failure has zlib's code (`z_buf_error`,
+// `z_data_error`).
 
 import std::list;
 import std::memory;
@@ -11,12 +13,29 @@ public type ZlibError {
     public int32 code;
 }
 
-// `data` compressed.
+// The levels of compression: from 0, none (the data is only framed), through 1, the
+// fastest, to 9, the smallest. `default_compression` is zlib's balance of the two,
+// which is level 6.
+public const int32 no_compression = 0;
+public const int32 best_speed = 1;
+public const int32 best_compression = 9;
+public const int32 default_compression = -1;
+
+// `data` compressed at zlib's default level.
 public List<uint8>!ZlibError compress_bytes(ref uint8[] data) {
+    return compress_bytes_at(ref data, default_compression);
+}
+
+// `data` compressed at `level`: 0 to 9, or `default_compression`. Another level is a
+// `ZlibError` with the code `z_stream_error`.
+public List<uint8>!ZlibError compress_bytes_at(ref uint8[] data, copy int32 level) {
+    if level < default_compression || level > best_compression {
+        return new ZlibError(z_stream_error);
+    }
     ULong bound = unsafe { compressBound((ref data).len() as ULong); };
     mut List<uint8> out = List::<uint8>::filled(bound as int, 0);
     mut ULongf length = copy bound;
-    int32 code = unsafe { compress((borrow out).as_ptr(), (borrow length) as ptr<ULongf>, (ref data).as_ptr(), (ref data).len() as ULong); };
+    int32 code = unsafe { compress2((borrow out).as_ptr(), (borrow length) as ptr<ULongf>, (ref data).as_ptr(), (ref data).len() as ULong, copy level); };
     if code != z_ok {
         return new ZlibError(copy code);
     }
@@ -34,4 +53,37 @@ public List<uint8>!ZlibError decompress_bytes(ref uint8[] data, copy int size) {
     }
     (borrow out).truncate(length as int);
     return out;
+}
+
+// The CRC-32 of `data`, as gzip, PNG and ZIP have it: `crc32_of("123456789")` is
+// 0xCBF43926. A checksum finds data that was damaged or cut short; it is no
+// cryptographic hash, and two different files may well have the same one.
+public uint32 crc32_of(ref uint8[] data) {
+    return crc32_after(0, ref data);
+}
+
+// The CRC-32 of the data that gave `previous`, followed by `data`: a large file can be
+// read in pieces. `crc32_after(0, data)` is `crc32_of(data)`.
+public uint32 crc32_after(copy uint32 previous, ref uint8[] data) {
+    if (ref data).len() == 0 {
+        return previous;
+    }
+    ULong sum = unsafe { crc32_z(previous as ULong, (ref data).as_ptr(), (ref data).len() as Z_size_t); };
+    return sum as uint32;
+}
+
+// The Adler-32 of `data`, as the zlib format has it: `adler32_of("Wikipedia")` is
+// 0x11E60398. Faster than CRC-32, and weaker for short data.
+public uint32 adler32_of(ref uint8[] data) {
+    return adler32_after(1, ref data);
+}
+
+// The Adler-32 of the data that gave `previous`, followed by `data`. The Adler-32 of
+// nothing is 1, so `adler32_after(1, data)` is `adler32_of(data)`.
+public uint32 adler32_after(copy uint32 previous, ref uint8[] data) {
+    if (ref data).len() == 0 {
+        return previous;
+    }
+    ULong sum = unsafe { adler32_z(previous as ULong, (ref data).as_ptr(), (ref data).len() as Z_size_t); };
+    return sum as uint32;
 }

@@ -1,4 +1,5 @@
-// Compresses a buffer with zlib and decompresses it again.
+// Compresses a buffer with zlib at the smallest level, decompresses it again, and
+// compares the CRC-32 of both.
 
 import std::io;
 import std::list;
@@ -11,7 +12,7 @@ import zlib::raw;
 int! main() {
     String text = repeat("hkl binds C headers. ", 40);
     uint8[] data = (ref text).as_bytes();
-    List<uint8> packed = switch by compress_bytes(ref data) {
+    List<uint8> packed = switch by compress_bytes_at(ref data, best_compression) {
         ok made => made,
         error failed => { println(ref format "compress failed: {failed.code}"); return 1; },
     };
@@ -20,6 +21,9 @@ int! main() {
         error failed => { println(ref format "uncompress failed: {failed.code}"); return 1; },
     };
     String back = String::from_bytes((ref unpacked).as_slice())?;
+    uint32 sum = crc32_of(ref data);
+    uint32 again = crc32_of((ref unpacked).as_slice());
     println(ref format "zlib {zlib_version}: {(ref data).len()} bytes, compressed {(ref packed).len()}, back {(ref unpacked).len()}, same: {back == text}");
+    println(ref format "CRC-32 {sum:#X}, after the round trip {again:#X}");
     return 0;
 }
